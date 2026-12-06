@@ -11,6 +11,7 @@ import customtkinter as ctk
 
 from core.config import AUDIO_ONLY
 from core.ffmpeg import FFMPEG_MISSING_MSG, find_ffmpeg
+from core.ai import AIError, fetch_transcript, summarize
 from core.jobs import COMPLETED, FAILED, PENDING, DownloadManager, friendly_error
 from core.metadata import InspectError, InspectResult, inspect_url
 from core.naming import clean_video_title
@@ -21,6 +22,7 @@ from ui.screens.complete import CompleteScreen
 from ui.screens.dashboard import DashboardScreen
 from ui.screens.picker import PickerScreen
 from ui.screens.queue import QueueScreen
+from ui.screens.settings import SettingsScreen
 from ui.theme import F
 from ui.thumbs import ThumbLoader, make_logo
 from ui.widgets import Toast, confirm, ghost_btn
@@ -56,6 +58,7 @@ class App(ctk.CTk):
             "picker": PickerScreen(self.stage, self),
             "queue": QueueScreen(self.stage, self),
             "complete": CompleteScreen(self.stage, self),
+            "settings": SettingsScreen(self.stage, self),
         }
         self._bind_keys()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
@@ -88,7 +91,7 @@ class App(ctk.CTk):
         nav = ctk.CTkFrame(bar, fg_color="transparent")
         nav.pack(side="left", padx=36)
         self.nav_btns: dict[str, ctk.CTkButton] = {}
-        for key, label in (("home", "Home"), ("queue", "Queue")):
+        for key, label in (("home", "Home"), ("queue", "Queue"), ("settings", "⚙ AI")):
             b = ctk.CTkButton(nav, text=label, width=84, height=34, corner_radius=9, font=F.body,
                               fg_color="transparent", hover_color=theme.SURFACE_3, text_color=theme.MUTED,
                               command=lambda k=key: self.show(k))
@@ -298,6 +301,30 @@ class App(ctk.CTk):
         if token != self._inspect_token:
             return
         self.screens["home"].set_error(friendly_error(Exception(message)))
+
+    # -- AI summary ----------------------------------------------------
+    def ai_summarize(self, job) -> None:
+        """Open AI summary dialog and fetch transcript + summary in background."""
+        from ui.widgets import AISummaryDialog
+        dlg = AISummaryDialog(self, job.name, self)
+        dlg.set_text("Fetching transcript…")
+
+        provider = self.store.settings.get("ai_provider", "claude")
+        api_key = self.store.settings.get("ai_api_key", "")
+
+        def work() -> None:
+            try:
+                transcript = fetch_transcript(job.url)
+                self.after(0, lambda: dlg.set_text("Generating summary…", f"Transcript: {len(transcript.split())} words"))
+                result = summarize(transcript, provider, api_key)
+                self.after(0, lambda: dlg.set_text(result, f"Powered by {provider.title()}"))
+            except AIError as exc:
+                self.after(0, lambda: dlg.set_text(f"⚠  {exc}"))
+            except Exception as exc:
+                self.after(0, lambda: dlg.set_text(f"⚠  Unexpected error: {exc}"))
+
+        import threading
+        threading.Thread(target=work, daemon=True).start()
 
     # -- shutdown ------------------------------------------------------
     def _on_close(self) -> None:

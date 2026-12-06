@@ -105,6 +105,64 @@ class Toast(ctk.CTkFrame):
         self._job = self.after(ms, self.place_forget)
 
 
+class AISummaryDialog(ctk.CTkToplevel):
+    """Modal dialog that shows an AI-generated transcript summary."""
+
+    def __init__(self, parent, job_name: str, app) -> None:
+        super().__init__(parent, fg_color=theme.SURFACE)
+        self.app = app
+        self.job_name = job_name
+        self.title("AI Summary")
+        self.resizable(True, True)
+        self.transient(parent)
+        w, h = 620, 500
+        self.geometry(f"{w}x{h}+{parent.winfo_rootx() + (parent.winfo_width() - w) // 2}"
+                      f"+{parent.winfo_rooty() + (parent.winfo_height() - h) // 4}")
+        self.minsize(480, 360)
+
+        # Header
+        hdr = ctk.CTkFrame(self, fg_color=theme.SURFACE_2, corner_radius=0)
+        hdr.pack(fill="x")
+        ctk.CTkLabel(hdr, text=f"{theme.ICONS['link']}  AI Summary", font=F.h2,
+                     text_color=theme.ACCENT).pack(side="left", padx=20, pady=14)
+        icon_btn(hdr, "close", self.destroy, size=30).pack(side="right", padx=12)
+
+        ctk.CTkLabel(self, text=job_name, font=F.body, text_color=theme.MUTED,
+                     wraplength=w - 48, justify="left").pack(fill="x", padx=20, pady=(12, 0))
+
+        # Text area
+        self._box = ctk.CTkTextbox(self, font=F.body, text_color=theme.TEXT,
+                                   fg_color=theme.SURFACE_3, corner_radius=10,
+                                   wrap="word", state="disabled")
+        self._box.pack(fill="both", expand=True, padx=20, pady=12)
+
+        # Footer
+        foot = ctk.CTkFrame(self, fg_color="transparent")
+        foot.pack(fill="x", padx=20, pady=(0, 16))
+        self._status = ctk.CTkLabel(foot, text="", font=F.small, text_color=theme.MUTED, anchor="w")
+        self._status.pack(side="left", fill="x", expand=True)
+        ghost_btn(foot, "Copy", self._copy, width=80, height=34).pack(side="right")
+
+        self.after(60, lambda: (self.grab_set(), self.focus_force()))
+
+    def set_text(self, text: str, status: str = "") -> None:
+        self._box.configure(state="normal")
+        self._box.delete("1.0", "end")
+        self._box.insert("1.0", text)
+        self._box.configure(state="disabled")
+        if status:
+            self._status.configure(text=status)
+
+    def _copy(self) -> None:
+        self._box.configure(state="normal")
+        text = self._box.get("1.0", "end").strip()
+        self._box.configure(state="disabled")
+        self.clipboard_clear()
+        self.clipboard_append(text)
+        self._status.configure(text="Copied!")
+        self.after(2000, lambda: self._status.configure(text=""))
+
+
 def confirm(parent, title: str, message: str, ok_text: str = "OK", danger: bool = False) -> bool:
     """Themed modal yes/no dialog. Returns True when confirmed."""
     result = {"ok": False}

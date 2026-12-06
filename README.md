@@ -8,6 +8,7 @@ A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
 
 ## Features
 
+- **✦ AI Transcript Summary** — click "Summarize" on any completed download to get a Claude or GPT-powered bullet-point summary of the video's transcript — perfect for quickly extracting value from long lectures or tutorials
 - **Parallel downloads** — run up to 5 concurrent downloads at once
 - **Quality presets** — Best, 1080p, 720p, 480p, 360p, Audio Only (MP3)
 - **Playlist support** — inspect any YouTube playlist, pick individual videos or select all
@@ -26,6 +27,8 @@ A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
 | [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.x |
 | [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) | 6.x |
 | [Pillow](https://python-pillow.org/) | 10.x |
+| [anthropic](https://github.com/anthropics/anthropic-sdk-python) *(optional)* | 0.30+ |
+| [openai](https://github.com/openai/openai-python) *(optional)* | 1.30+ |
 | FFmpeg (optional) | any recent |
 
 FFmpeg is required only for MP3 output and subtitle downloads. Place the `ffmpeg.exe` and `ffprobe.exe` binaries in a `ffmpeg/` folder inside the project, or install them system-wide.
@@ -51,7 +54,7 @@ Grab the latest `ClipDock.exe` from the [Releases page](https://github.com/praka
 ```bash
 git clone https://github.com/prakash535/clipdock.git
 cd clipdock
-pip install yt-dlp customtkinter pillow
+pip install yt-dlp customtkinter pillow anthropic openai
 python main.py
 ```
 
@@ -122,6 +125,17 @@ pytest tests/ -v
 
 45 tests cover the download manager, format extraction, metadata parsing, naming, store persistence, and progress tracking.
 
+## AI Summary
+
+Click the **✦ Summarize** button on any completed download to get an instant AI-generated summary of the video transcript. Supports:
+
+- **Claude** (Anthropic) — `claude-haiku-5-5` by default
+- **OpenAI GPT** — `gpt-4o-mini` by default
+
+Go to **⚙ AI** in the nav bar, enter your API key, and choose your preferred provider. Keys are stored locally in your settings file and are only ever sent to the provider's own API.
+
+Get a free Claude key at [console.anthropic.com](https://console.anthropic.com) · OpenAI key at [platform.openai.com](https://platform.openai.com).
+
 ## Settings
 
 Settings are saved to `%APPDATA%\YTDownloader\settings.json`.
@@ -132,6 +146,8 @@ Settings are saved to `%APPDATA%\YTDownloader\settings.json`.
 | `resolution` | `Best Video (MP4)` | Last-used quality preset |
 | `max_workers` | `3` | Parallel download threads (1–5) |
 | `download_subtitles` | `false` | Auto-fetch English SRT subtitles |
+| `ai_provider` | `claude` | AI backend: `claude` or `openai` |
+| `ai_api_key` | *(empty)* | Your API key (stored locally) |
 
 ## License
 

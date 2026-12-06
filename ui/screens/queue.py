@@ -1,15 +1,17 @@
 """Download queue: one card per job with thumbnail, progress, speed, ETA and status."""
 from __future__ import annotations
 
+import threading
 from typing import TYPE_CHECKING
 
 import customtkinter as ctk
 
+from core.ai import AIError, fetch_transcript, summarize
 from core.formatting import fmt_duration, fmt_eta, fmt_speed
 from core.jobs import COMPLETED, DOWNLOADING, FAILED, PENDING, Job
 from ui import theme
 from ui.theme import F
-from ui.widgets import Pill, card, chip, ghost_btn, icon_btn, primary_btn
+from ui.widgets import AISummaryDialog, Pill, card, chip, ghost_btn, icon_btn, primary_btn
 
 if TYPE_CHECKING:
     from ui.app import App
@@ -33,6 +35,9 @@ class JobCard(ctk.CTkFrame):
         right.pack_propagate(False)
         self.remove_btn = icon_btn(right, "close", lambda: app.remove_job(job.id), size=30, hover=theme.SURFACE_3)
         self.remove_btn.pack(side="right")
+        self.ai_btn = ghost_btn(right, "✦ Summarize", lambda: app.ai_summarize(job),
+                                width=100, height=28, font=F.small,
+                                text_color=theme.ACCENT, border_color=theme.mix(theme.ACCENT, theme.SURFACE, 0.4))
         self.pill = Pill(right, "Pending", theme.WARN)
         self.pill.pack(side="right", padx=(0, 6))
 
@@ -79,6 +84,12 @@ class JobCard(ctk.CTkFrame):
         else:
             self.detail.configure(text="Waiting in queue", text_color=theme.FAINT)
         self.remove_btn.configure(state="disabled" if j.status == DOWNLOADING else "normal")
+        # Show summarize button only for completed jobs when an AI key is configured
+        has_key = bool(self.app.store.settings.get("ai_api_key", ""))
+        if j.status == COMPLETED and has_key:
+            self.ai_btn.pack(side="right", padx=(0, 6))
+        else:
+            self.ai_btn.pack_forget()
 
     def tick(self) -> bool:
         """Ease the bar toward its target. Returns True while still animating."""

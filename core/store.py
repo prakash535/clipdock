@@ -26,6 +26,8 @@ class Store:
             "resolution": RESOLUTION_OPTIONS[0],
             "max_workers": DEFAULT_WORKERS,
             "download_subtitles": False,
+            "ai_provider": "claude",
+            "ai_api_key": "",
         }
         self.history: list[dict] = []
         self.load()
