@@ -30,21 +30,42 @@ A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
 
 FFmpeg is required only for MP3 output and subtitle downloads. Place the `ffmpeg.exe` and `ffprobe.exe` binaries in a `ffmpeg/` folder inside the project, or install them system-wide.
 
-## Installation
+## Install
+
+### Windows — one-liner (recommended)
+
+Open **PowerShell** and run:
+
+```powershell
+iwr -useb https://raw.githubusercontent.com/prakash535/clipdock/master/install.ps1 | iex
+```
+
+This downloads the latest `ClipDock.exe` from GitHub Releases, puts it in `%LOCALAPPDATA%\ClipDock\`, and adds it to your PATH. No Python needed.
+
+### Download manually
+
+Grab the latest `ClipDock.exe` from the [Releases page](https://github.com/prakash535/clipdock/releases/latest) and run it — no installation required.
+
+### From source (Python 3.10+)
 
 ```bash
 git clone https://github.com/prakash535/clipdock.git
 cd clipdock
 pip install yt-dlp customtkinter pillow
-```
-
-Download FFmpeg from [ffmpeg.org](https://ffmpeg.org/download.html) and place the binaries at `ffmpeg/ffmpeg.exe` and `ffmpeg/ffprobe.exe`.
-
-## Usage
-
-```bash
 python main.py
 ```
+
+> **FFmpeg** is optional — required only for MP3 and subtitle downloads. Place `ffmpeg.exe` + `ffprobe.exe` in a `ffmpeg/` folder inside the project, or install them system-wide.
+
+### Build your own exe
+
+```bash
+pip install pyinstaller
+pyinstaller clipdock.spec --clean
+# output: dist/ClipDock.exe
+```
+
+## Usage
 
 1. Paste a YouTube video or playlist URL on the home screen
 2. Select quality and videos in the picker
