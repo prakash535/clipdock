@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# Virtual environments
+venv/
+.venv/
+env/
+.env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# App data / user settings
+*.json
+!**/example*.json
+
+# FFmpeg binaries (large, not source)
+ffmpeg/
+
+# Downloaded videos
+*.mp4
+*.mp3
+*.webm
+*.mkv
+*.srt
+
+# Temp / logs
+*.log
+*.tmp
+Thumbs.db
+.DS_Store
