@@ -1,0 +1,115 @@
+# ClipDock
+
+A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
+
+![ClipDock Queue](https://raw.githubusercontent.com/prakash535/clipdock/master/docs/screenshot.png)
+
+## Features
+
+- **Parallel downloads** — run up to 5 concurrent downloads at once
+- **Quality presets** — Best, 1080p, 720p, 480p, 360p, Audio Only (MP3)
+- **Playlist support** — inspect any YouTube playlist, pick individual videos or select all
+- **Subtitle download** — fetch English SRT subtitles alongside the video (requires FFmpeg)
+- **Progress tracking** — animated progress bars with real-time speed and ETA
+- **Persistent settings** — remembers your output folder, quality, and worker count
+- **Download history** — recent downloads listed on the home screen
+- **Retry on failure** — one-click retry for any failed job
+- **Thumbnail previews** — loaded asynchronously, never blocks the UI
+
+## Requirements
+
+| Dependency | Version |
+|---|---|
+| Python | 3.10+ |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | 2026.x |
+| [CustomTkinter](https://github.com/TomSchimansky/CustomTkinter) | 6.x |
+| [Pillow](https://python-pillow.org/) | 10.x |
+| FFmpeg (optional) | any recent |
+
+FFmpeg is required only for MP3 output and subtitle downloads. Place the `ffmpeg.exe` and `ffprobe.exe` binaries in a `ffmpeg/` folder inside the project, or install them system-wide.
+
+## Installation
+
+```bash
+git clone https://github.com/prakash535/clipdock.git
+cd clipdock
+pip install yt-dlp customtkinter pillow
+```
+
+Download FFmpeg from [ffmpeg.org](https://ffmpeg.org/download.html) and place the binaries at `ffmpeg/ffmpeg.exe` and `ffmpeg/ffprobe.exe`.
+
+## Usage
+
+```bash
+python main.py
+```
+
+1. Paste a YouTube video or playlist URL on the home screen
+2. Select quality and videos in the picker
+3. Click **Download** — videos go straight to the queue
+4. Adjust the **Parallel downloads** slider (1–5) in the queue footer
+5. Click **Start** to begin downloading
+
+## Project Structure
+
+```
+clipdock/
+├── main.py                  # Entry point
+├── core/
+│   ├── config.py            # Quality presets and constants
+│   ├── downloader.py        # yt-dlp download wrapper
+│   ├── formats.py           # Format resolution extraction
+│   ├── formatting.py        # Speed/ETA/duration formatters
+│   ├── jobs.py              # DownloadManager + parallel worker pool
+│   ├── metadata.py          # URL inspection (yt-dlp)
+│   ├── naming.py            # Title cleaning and playlist numbering
+│   └── store.py             # JSON settings and history persistence
+├── ui/
+│   ├── app.py               # Main window, navigation, event pump
+│   ├── anim.py              # Tween animation helper
+│   ├── theme.py             # Colours, fonts, icons
+│   ├── thumbs.py            # Async thumbnail loader
+│   ├── widgets.py           # Shared UI components (Pill, Toast, …)
+│   └── screens/
+│       ├── dashboard.py     # Home screen (URL input, history)
+│       ├── picker.py        # Video/quality selection
+│       ├── queue.py         # Download queue with progress cards
+│       └── complete.py      # Completion summary
+└── tests/                   # Unit tests (pytest)
+```
+
+## How Parallel Downloads Work
+
+`DownloadManager` spawns up to `max_workers` threads. Each thread atomically claims the next `PENDING` job under a lock, runs yt-dlp, then claims the next — no job is ever picked twice. The active-thread count is tracked separately so a single `finished` event fires only when every worker is done.
+
+```
+Queue: [A, B, C, D, E]   max_workers=3
+
+Worker-1 → claims A → downloads A → claims D → downloads D → done
+Worker-2 → claims B → downloads B → claims E → downloads E → done
+Worker-3 → claims C → downloads C → done
+                                              └─ fires "finished"
+```
+
+## Running Tests
+
+```bash
+pytest tests/ -v
+```
+
+45 tests cover the download manager, format extraction, metadata parsing, naming, store persistence, and progress tracking.
+
+## Settings
+
+Settings are saved to `%APPDATA%\YTDownloader\settings.json`.
+
+| Setting | Default | Description |
+|---|---|---|
+| `out_dir` | `Downloads\MediaDownloader` | Output folder |
+| `resolution` | `Best Video (MP4)` | Last-used quality preset |
+| `max_workers` | `3` | Parallel download threads (1–5) |
+| `download_subtitles` | `false` | Auto-fetch English SRT subtitles |
+
+## License
+
+MIT
