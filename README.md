@@ -2,7 +2,9 @@
 
 A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
 
-![ClipDock Queue](https://raw.githubusercontent.com/prakash535/clipdock/master/docs/screenshot.png)
+![ClipDock — 3 parallel downloads in progress](docs/screenshot-queue.jpg)
+
+![ClipDock — All done](docs/screenshot-complete.jpg)
 
 ## Features
 
