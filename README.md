@@ -6,6 +6,8 @@ A fast, parallel YouTube downloader with a modern dark-mode UI built in Python.
 
 ![ClipDock — All done](docs/screenshot-complete.jpg)
 
+![ClipDock — AI Settings (Claude / OpenAI)](docs/screenshot-ai-settings.jpg)
+
 ## Features
 
 - **✦ AI Transcript Summary** — click "Summarize" on any completed download to get a Claude or GPT-powered bullet-point summary of the video's transcript — perfect for quickly extracting value from long lectures or tutorials
