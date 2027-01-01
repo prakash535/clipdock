@@ -122,10 +122,11 @@ Worker-3 → claims C → downloads C → done
 ## Running Tests
 
 ```bash
-pytest tests/ -v
+python -m pip install pytest "yt-dlp>=2024.1.0"
+python -m pytest tests/ -v
 ```
 
-45 tests cover the download manager, format extraction, metadata parsing, naming, store persistence, and progress tracking.
+The tests cover the download manager, format extraction, metadata parsing, naming, store persistence, and progress tracking. GitHub Actions runs them on Windows with Python 3.10 and 3.12 for each pull request and push to `master`.
 
 ## AI Summary
 
